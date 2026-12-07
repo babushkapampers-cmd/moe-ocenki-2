@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2457c5">
+<meta name="description" content="Калькулятор школьных оценок за полугодие">
+<link rel="manifest" href="manifest.json">
+<title>Мои оценки</title>
+<style>
+:root{--blue:#2457c5;--blue2:#3978ee;--bg:#f3f6fc;--card:#fff;--text:#17233b;--muted:#697791;--line:#e4eaf4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#1946a8,#3978ee);color:#fff;padding:26px 18px 30px;border-radius:0 0 25px 25px}
+header h1{margin:0;font-size:27px}header p{margin:6px 0 0;opacity:.88;font-size:14px}
+main{max-width:680px;margin:auto;padding:16px 14px 40px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 5px 18px #18376b0a}
+h2{font-size:18px;margin:0 0 13px}.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.row input,.row select{flex:1}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #d6deec;border-radius:11px;background:#fff;color:var(--text);font:inherit}
+button{border:0;border-radius:12px;padding:12px 15px;background:var(--blue);color:#fff;font:600 15px system-ui;cursor:pointer}
+button.secondary{background:#eaf0ff;color:#214da9}button.danger{background:#fff0f0;color:#b52e39}
+button:active{transform:scale(.99)}.full{width:100%;margin-top:12px}
+.subject{display:flex;justify-content:space-between;align-items:center;gap:10px}.subject strong{font-size:17px}
+.small{font-size:13px;color:var(--muted)}.pill{background:#eaf0ff;color:#214da9;padding:5px 9px;border-radius:20px;font-weight:700;font-size:13px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid>div{background:#f5f8ff;border-radius:12px;padding:10px}.grid b{display:block;font-size:20px}.grid span{font-size:11px;color:var(--muted)}
+.grade-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.grade{background:#edf2fc;border-radius:8px;padding:5px 8px;font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}.hidden{display:none}.notice{font-size:12px;color:var(--muted);line-height:1.45}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.result{font-size:26px;font-weight:800;color:var(--blue)}.subject-card{cursor:pointer}
+@media(min-width:560px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+</head>
+<body>
+<header><h1>📘 Мои оценки</h1><p>Калькулятор среднего балла за полугодие · 10-балльная система</p></header>
+<main>
+<section class="card">
+<h2>Добавить предмет</h2>
+<label for="subjectName">Название предмета</label>
+<div class="row"><input id="subjectName" placeholder="Например, математика"><button id="addSubject">Добавить</button></div>
+<p class="notice">Оценки сохраняются в памяти браузера на этом устройстве.</p>
+</section>
+<section class="card">
+<h2>Мои предметы</h2>
+<div id="subjects"><p class="small">Пока нет предметов. Добавь первый предмет выше.</p></div>
+</section>
+<section class="card hidden" id="detail">
+<div class="subject"><h2 id="detailName">Предмет</h2><button class="secondary" id="closeDetail">Закрыть</button></div>
+<div class="two">
+<div>
+<label for="kind">Тип работы</label>
+<select id="kind"><option value="normal">Обычная оценка</option><option value="self">Самостоятельная</option><option value="test">Контрольная</option></select>
+</div>
+<div>
+<label for="grade">Оценка (1–10)</label>
+<input id="grade" type="number" min="1" max="10" step="1" placeholder="Например, 8">
+</div>
+</div>
+<button class="full" id="addGrade">Добавить оценку</button>
+<hr>
+<div class="grid">
+<div><b id="average">—</b><span>Средний балл</span></div>
+<div><b id="mark">—</b><span>Прогноз отметки*</span></div>
+<div><b id="count">0</b><span>Всего оценок</span></div>
+</div>
+<div id="gradeGroups"></div>
+<hr>
+<h2>Что нужно получить дальше?</h2>
+<label for="nextKind">Тип следующей работы</label>
+<select id="nextKind"><option value="normal">Обычная</option><option value="self">Самостоятельная</option><option value="test">Контрольная</option></select>
+<div class="two">
+<div><p class="small">Чтобы средний стал не ниже 8</p><b id="need8">—</b></div>
+<div><p class="small">Чтобы средний стал не ниже 9</p><b id="need9">—</b></div>
+</div>
+<p class="notice">*Прогноз использует простое округление среднего до целого. Правила школы могут отличаться. Расчёт «что получить» показывает результат после одной следующей оценки выбранного типа.</p>
+<button class="full danger" id="deleteSubject">Удалить предмет</button>
+</section>
+<section class="card">
+<h2>Настройки весов</h2>
+<div class="two">
+<div><label for="wNormal">Обычная оценка</label><input id="wNormal" type="number" min="0.1" max="10" step="0.1" value="1"></div>
+<div><label for="wSelf">Самостоятельная</label><input id="wSelf" type="number" min="0.1" max="10" step="0.1" value="1.5"></div>
+<div><label for="wTest">Контрольная</label><input id="wTest" type="number" min="0.1" max="10" step="0.1" value="2.5"></div>
+</div>
+<button class="secondary full" id="saveWeights">Сохранить веса</button>
+<p class="notice">Начальные веса условные. Измени их, если в твоей школе используются другие коэффициенты.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let data=JSON.parse(localStorage.getItem('moeOcenki')||'{}');
+let weights=JSON.parse(localStorage.getItem('moeOcenkiWeights')||'{"normal":1,"self":1.5,"test":2.5}');
+let active=null;
+function save(){localStorage.setItem('moeOcenki',JSON.stringify(data));render();}
+function weightOptions(){return {normal:Number($('wNormal').value),self:Number($('wSelf').value),test:Number($('wTest').value)}}
+function avg(s){let sw=0,tw=0;(s.grades||[]).forEach(g=>{sw+=g.value*g.weight;tw+=g.weight});return tw?sw/tw:null}
+function showMark(a){return a===null?'—':Math.max(1,Math.min(10,Math.round(a)))}
+function render(){
+ const box=$('subjects');let names=Object.keys(data);
+ if(!names.length){box.innerHTML='<p class="small">Пока нет предметов. Добавь первый предмет выше.</p>';return}
+ box.innerHTML='';
+ names.forEach(n=>{let a=avg(data[n]),el=document.createElement('div');el.className='card subject-card';el.style.margin='0 0 9px';el.innerHTML=`<div class="subject"><strong></strong><span class="pill"></span></div><p class="small" style="margin:7px 0 0"></p>`;el.querySelector('strong').textContent=n;el.querySelector('.pill').textContent=a===null?'Нет оценок':a.toFixed(2).replace('.',',');el.querySelector('p').textContent=`Оценок: ${data[n].grades.length} · Прогноз: ${showMark(a)}`;el.onclick=()=>openSubject(n);box.appendChild(el)})
+}
+function openSubject(n){active=n;$('detail').classList.remove('hidden');$('detailName').textContent=n;renderDetail();$('detail').scrollIntoView({behavior:'smooth',block:'start'})}
+function needed(s,target,w){let a=avg(s);if(a===null)return 'Сначала добавь оценки';if(a>=target)return 'Уже достигнуто';let sw=0,tw=0;s.grades.forEach(g=>{sw+=g.value*g.weight;tw+=g.weight});let x=Math.ceil((target*(tw+w)-sw)/w);return x<=1?'Достаточно 1':x<=10?`Нужно ${x} из 10`:'Одной оценки недостаточно'}
+function renderDetail(){if(!active||!data[active])return;let s=data[active],a=avg(s);$('average').textContent=a===null?'—':a.toFixed(2).replace('.',',');$('mark').textContent=showMark(a);$('count').textContent=s.grades.length;$('need8').textContent=needed(s,8,weights[$('nextKind').value]);$('need9').textContent=needed(s,9,weights[$('nextKind').value]);
+let groups=[['Обычные','normal'],['Самостоятельные','self'],['Контрольные','test']],out='';groups.forEach(([label,type])=>{let gs=s.grades.filter(g=>g.type===type);out+=`<p class="small"><b>${label}</b></p><div class="grade-list">${gs.length?gs.map(g=>`<span class="grade">${g.value}</span>`).join(''):'<span class="small">Пока нет</span>'}</div>`});$('gradeGroups').innerHTML=out}
+$('addSubject').onclick=()=>{let n=$('subjectName').value.trim();if(!n)return alert('Введи название предмета');if(data[n])return alert('Такой предмет уже есть');data[n]={grades:[]};$('subjectName').value='';save();openSubject(n)};
+$('addGrade').onclick=()=>{let v=Number($('grade').value),type=$('kind').value,w=weights[type];if(!Number.isInteger(v)||v<1||v>10)return alert('Введи целую оценку от 1 до 10');data[active].grades.push({value:v,weight:w,type});$('grade').value='';save();renderDetail()};
+$('closeDetail').onclick=()=>{$('detail').classList.add('hidden');active=null};
+$('deleteSubject').onclick=()=>{if(confirm('Удалить предмет и все его оценки?')){delete data[active];active=null;$('detail').classList.add('hidden');save()}};
+$('nextKind').onchange=renderDetail;
+$('saveWeights').onclick=()=>{let w=weightOptions();if(Object.values(w).some(x=>!Number.isFinite(x)||x<=0||x>10))return alert('Вес должен быть больше 0 и не больше 10');weights=w;localStorage.setItem('moeOcenkiWeights',JSON.stringify(weights));['normal','self','test'].forEach((k,i)=>{$('kind').options[i].textContent=['Обычная оценка','Самостоятельная','Контрольная'][i]+' · вес '+String(weights[k]).replace('.',',');$('nextKind').options[i].textContent=['Обычная','Самостоятельная','Контрольная'][i]+' · вес '+String(weights[k]).replace('.',',')});alert('Веса сохранены. Новые оценки будут использовать новые веса. Старые оценки сохраняют прежний вес.');renderDetail();};
+$('wNormal').value=weights.normal;$('wSelf').value=weights.self;$('wTest').value=weights.test;
+['normal','self','test'].forEach((k,i)=>{$('kind').options[i].textContent=['Обычная оценка','Самостоятельная','Контрольная'][i]+' · вес '+String(weights[k]).replace('.',',');$('nextKind').options[i].textContent=['Обычная','Самостоятельная','Контрольная'][i]+' · вес '+String(weights[k]).replace('.',',')});
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
